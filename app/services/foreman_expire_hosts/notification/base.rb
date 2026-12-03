@@ -11,7 +11,7 @@ module ForemanExpireHosts
       end
 
       def deliver
-        deliver_mail_notifications if respond_to?(:build_mail_notification, true)
+        deliver_mail_notifications if Setting[:send_host_expiry_email_notifications] && respond_to?(:build_mail_notification, true)
         deliver_ui_notifications if respond_to?(:build_ui_notification, true)
       end
 

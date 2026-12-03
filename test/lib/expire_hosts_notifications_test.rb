@@ -14,6 +14,20 @@ class ExpireHostsNotificationsTest < ActiveSupport::TestCase
   let(:usergroup) { user.usergroups.first }
 
   context '#delete_expired_hosts' do
+    context 'when email notifications are disabled' do
+      setup do
+        Setting[:send_host_expiry_email_notifications] = false
+        FactoryBot.create_list(:host, 2, :expired, owner: user)
+      end
+
+      test 'should delete expired hosts without sending email' do
+        assert_difference 'Host.count', -2 do
+          ExpireHostsNotifications.delete_expired_hosts
+        end
+        assert_empty ActionMailer::Base.deliveries
+      end
+    end
+
     context 'with single owner' do
       setup do
         FactoryBot.create_list(:host, 2, :expired, owner: user)
@@ -162,6 +176,14 @@ class ExpireHostsNotificationsTest < ActiveSupport::TestCase
           )
           assert_equal 1, notification.notification_recipients.where(user_id: user.id).count
         end
+      end
+
+      test 'should send ui notifications when email notifications are disabled' do
+        Setting[:send_host_expiry_email_notifications] = false
+        assert_difference('blueprint.notifications.count', 2) do
+          ExpireHostsNotifications.deliver_expiry_warning_notification
+        end
+        assert_empty ActionMailer::Base.deliveries
       end
 
       test 'should redisplay read ui notification' do

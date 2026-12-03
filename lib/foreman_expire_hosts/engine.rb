@@ -65,6 +65,11 @@ module ForemanExpireHosts
                 description: N_('Delete expired hosts after given days of hosts expiry date. Must be integer only'),
                 default: 3,
                 full_name: N_('Expiry grace period in days'))
+              setting('send_host_expiry_email_notifications',
+                type: :boolean,
+                description: N_('Send email notifications about expiring, stopped, and deleted hosts'),
+                default: true,
+                full_name: N_('Send host expiry email notifications'))
               setting('host_expiry_email_recipients',
                 type: :string,
                 description: N_('All notifications will be delivered to its owner. If any other users/admins need to receive those expiry warning notifications then those emails can be configured comma separated here.'),

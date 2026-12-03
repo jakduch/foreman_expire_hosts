@@ -29,8 +29,14 @@ module ForemanExpireHosts
 
       def success_notification_options
         super.merge(
-          delete_date: (Date.today + days_to_delete_after_expired)
+          delete_date: deletion_date
         )
+      end
+
+      def deletion_date
+        return unless Setting[:delete_expired_hosts]
+
+        Date.today + days_to_delete_after_expired
       end
 
       def days_to_delete_after_expired

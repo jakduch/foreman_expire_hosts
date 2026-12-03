@@ -14,6 +14,20 @@ class ExpireHostsNotificationsTest < ActiveSupport::TestCase
   let(:usergroup) { user.usergroups.first }
 
   context '#delete_expired_hosts' do
+    context 'when automatic deletion is disabled' do
+      setup do
+        Setting[:delete_expired_hosts] = false
+        FactoryBot.create_list(:host, 2, :expired, owner: user)
+      end
+
+      test 'should not delete expired hosts or send notifications' do
+        assert_no_difference 'Host.count' do
+          ExpireHostsNotifications.delete_expired_hosts
+        end
+        assert_empty ActionMailer::Base.deliveries
+      end
+    end
+
     context 'with single owner' do
       setup do
         FactoryBot.create_list(:host, 2, :expired, owner: user)
@@ -117,6 +131,15 @@ class ExpireHostsNotificationsTest < ActiveSupport::TestCase
       ExpireHostsNotifications.stop_expired_hosts
       assert_equal 1, ActionMailer::Base.deliveries.count
       assert_includes ActionMailer::Base.deliveries.first.subject, 'Failed to stop expired hosts'
+    end
+
+    test 'should not announce deletion when automatic deletion is disabled' do
+      Setting[:delete_expired_hosts] = false
+      power_mock.expects(:stop).returns(true)
+      ExpireHostsNotifications.stop_expired_hosts
+      assert_equal 1, ActionMailer::Base.deliveries.count
+      assert_includes ActionMailer::Base.deliveries.first.body, 'Automatic deletion of expired hosts is disabled.'
+      assert_not_includes ActionMailer::Base.deliveries.first.body, 'will be destroyed on'
     end
 
     context 'with a host expiring today' do

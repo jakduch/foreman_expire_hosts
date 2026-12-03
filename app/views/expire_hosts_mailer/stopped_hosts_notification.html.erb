@@ -1,4 +1,8 @@
-<%= _('The following hosts have been expired in Foreman and will be stopped for now. These hosts will be destroyed on %s.') % l(@delete_date) %>
+<% if @delete_date %>
+  <%= _('The following hosts have expired in Foreman and have been stopped. These hosts will be destroyed on %s.') % l(@delete_date) %>
+<% else %>
+  <%= _('The following hosts have expired in Foreman and have been stopped. Automatic deletion of expired hosts is disabled.') %>
+<% end %>
 <% if @authorized_for_expiry_date_change %>
 <%= _('Please change their expiry date and power them on if you want to keep the hosts.') %>
 <% end %>

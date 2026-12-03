@@ -3,6 +3,8 @@
 module ExpireHostsNotifications
   class << self
     def delete_expired_hosts
+      return unless Setting[:delete_expired_hosts]
+
       ForemanExpireHosts::Action::DeleteExpiredHosts.new.engage
     end
 

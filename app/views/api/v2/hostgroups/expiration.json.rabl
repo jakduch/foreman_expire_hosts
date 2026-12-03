@@ -1,0 +1,3 @@
+# frozen_string_literal: true
+
+attributes :expire_hosts_default_expiry_days, :inherited_expire_hosts_default_expiry_days

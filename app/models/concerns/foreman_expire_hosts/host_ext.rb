@@ -12,6 +12,7 @@ module ForemanExpireHosts
       has_one :expiration_status_object, class_name: 'HostStatus::ExpirationStatus', foreign_key: 'host_id',
                                          inverse_of: :host
 
+      before_validation :set_expiration_from_hostgroup
       before_validation :refresh_expiration_status
 
       scope :expiring, -> { where.not(expired_on: nil) }
@@ -85,6 +86,15 @@ module ForemanExpireHosts
     end
 
     private
+
+    def set_expiration_from_hostgroup
+      return if expired_on.present? || hostgroup.blank?
+      return if will_save_change_to_expired_on?
+      return unless new_record? || will_save_change_to_hostgroup_id? || will_save_change_to_attribute?(:type)
+
+      days = hostgroup.inherited_expire_hosts_default_expiry_days
+      self.expired_on = Date.current + days if days.present?
+    end
 
     def refresh_expiration_status
       get_status(HostStatus::ExpirationStatus).refresh

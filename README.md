@@ -75,6 +75,16 @@ This plugin will add configurations to settings table and are editable from sett
 
 NOTE: After installing this plugin, please update administrator email in Foreman Web UI (More -> Settings -> General) with valid email. This can be used to send notifications when the plugin failed to deliver notifications to its owner.
 
+## Default expiry period for a host group
+
+A host group can define a default expiry period in days. New hosts assigned to
+the group receive an expiry date calculated from the day they are created. A
+child host group with no value inherits the nearest value from its parents.
+
+An expiry date supplied directly on the host takes precedence over the host
+group default. Existing expiry dates are not changed when the host group default
+is edited.
+
 
 # Foreman API to add expiry date to host
 

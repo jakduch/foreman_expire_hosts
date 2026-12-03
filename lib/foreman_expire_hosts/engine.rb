@@ -23,6 +23,7 @@ module ForemanExpireHosts
 
           # strong parameters
           parameter_filter Host::Managed, :expired_on
+          parameter_filter Hostgroup, :expire_hosts_default_expiry_days
 
           security_block :foreman_expire_hosts do
             permission :edit_host_expiry,
@@ -74,6 +75,13 @@ module ForemanExpireHosts
           end
 
           extend_rabl_template 'api/v2/hosts/main', 'api/v2/hosts/expiration'
+          extend_rabl_template 'api/v2/hostgroups/main', 'api/v2/hostgroups/expiration'
+
+          extend_page 'hostgroups/_form' do |context|
+            context.add_pagelet :main_tab_fields,
+              partial: 'hostgroups/expire_hosts_default_expiry_days',
+              priority: 200
+          end
 
           describe_host do
             multiple_actions_provider :expire_hosts_host_multiple_actions
@@ -87,9 +95,11 @@ module ForemanExpireHosts
 
     config.to_prepare do
       ::Host::Managed.include ForemanExpireHosts::HostExt
+      ::Hostgroup.include ForemanExpireHosts::HostgroupExt
       ::HostsController.prepend ForemanExpireHosts::HostControllerExtensions
       ::AuditsHelper.include ForemanExpireHosts::AuditsHelperExtensions
       ::Api::V2::HostsController.include ForemanExpireHosts::Api::V2::HostsControllerExtensions
+      ::Api::V2::HostgroupsController.include ForemanExpireHosts::Api::V2::HostgroupsControllerExtensions
     rescue StandardError => e
       Rails.logger.warn "ForemanExpireHosts: skipping engine hook (#{e})"
     end

@@ -32,6 +32,45 @@ class ForemanExpireHostsHostExtTest < ActiveSupport::TestCase
     end
   end
 
+  context 'with a host group expiry period' do
+    setup do
+      @hostgroup = FactoryBot.create(:hostgroup, expire_hosts_default_expiry_days: 14)
+    end
+
+    test 'sets the expiry date on a new host' do
+      host = FactoryBot.build(:host, hostgroup: @hostgroup)
+
+      assert_valid host
+      assert_equal Date.current + 14, host.expired_on.to_date
+    end
+
+    test 'keeps an explicitly supplied expiry date' do
+      expiry_date = Date.current + 30
+      host = FactoryBot.build(:host, hostgroup: @hostgroup, expired_on: expiry_date)
+
+      assert_valid host
+      assert_equal expiry_date, host.expired_on.to_date
+    end
+
+    test 'sets the expiry date when an existing host is assigned to the host group' do
+      host = FactoryBot.create(:host)
+
+      host.hostgroup = @hostgroup
+
+      assert_valid host
+      assert_equal Date.current + 14, host.expired_on.to_date
+    end
+
+    test 'allows an existing host to clear its expiry date' do
+      host = FactoryBot.create(:host, hostgroup: @hostgroup)
+
+      host.expired_on = nil
+
+      assert_valid host
+      assert_nil host.expired_on
+    end
+  end
+
   context 'changing expiration date for user owned host' do
     setup do
       @user = FactoryBot.create(:user)
